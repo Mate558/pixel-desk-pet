@@ -222,6 +222,10 @@ for lx in leg_cx:
                                        [(lx + leg_w / 2, y, z) for y, z in prof]]), c_work))
 for i, (px, py) in enumerate(posts):
     add.append(to_obj(f"post{i}", cyl(post_d, post_h, T((px, py, 0))), c_work))
+    # fin from the post to the nearest front/back wall, up to the roof: printed upside down, the post then grows
+    # out of the roof and the wall instead of starting in mid-air (starts above the base's lips)
+    fy0, fy1 = (-0.01, py + post_d / 2) if py < D / 2 else (py - post_d / 2, D + 0.01)
+    add.append(to_obj(f"post_fin{i}", box(px - 1.5, fy0, lip_h + 0.5, 3.0, fy1 - fy0, H - lip_h), c_work))
     add.append(to_obj(f"cone{i}", cyl(post_d, post_d, T((px, py, post_h)), d2=0.5), c_work))
 for sx in (-1, 1):
     for sz in (-1, 1):
@@ -242,7 +246,11 @@ add.append(to_obj("chamber_r", box(ix1, iy0 - cw, fz0, cw, iy1 - iy0 + 2 * cw, f
 
 # ESP32 tipping stops on the component side, hanging from the roof (printed with the body, upside down):
 # front: touches the free top corner of the board; back: 2.5 mm gap so the EN/BOOT buttons next to the USB stay clear
-add.append(to_obj("esp_stop_front", box(esp_px1 + 0.3, esp_y0, esp_z0 + esp_w - 4, W - 2.2 - esp_px1 - 0.3, 5.0, H - esp_z0 - esp_w + 4.5), c_work))
+add.append(to_obj("esp_stop_front", box(esp_px1 + 0.2, esp_y0, esp_z0 + esp_w - 4, W - 2.2 - esp_px1 - 0.2, 5.0, H - esp_z0 - esp_w + 4.5), c_work))
+# top clamp at the front (antenna) end: a prong from the roof on the pin side, behind the base's standing rail,
+# so the roof grips rail + board together like a fork (the board cannot tip either way once the body is on)
+clamp_x1 = esp_px0 - 3.2 - 0.2                     # 0.2 mm from the base rail
+add.append(to_obj("esp_clamp_front", box(clamp_x1 - 2.4, esp_y0, esp_z0 + esp_w - 6, 2.4, 5.0, H - esp_z0 - esp_w + 6.5), c_work))
 add.append(to_obj("esp_stop_back", box(esp_px1 + 2.5, esp_y1 - 5.0, esp_z0 + esp_w - 4, W - 2.2 - esp_px1 - 2.5, 5.0, H - esp_z0 - esp_w + 4.5), c_work))
 boolean(shell, add, 'UNION')
 

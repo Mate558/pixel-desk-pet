@@ -222,6 +222,10 @@ for lx in leg_cx:
                                        [(lx + leg_w / 2, y, z) for y, z in prof]]), c_work))
 for i, (px, py) in enumerate(posts):
     add.append(to_obj(f"post{i}", cyl(post_d, post_h, T((px, py, 0))), c_work))
+    # fin from the post to the nearest front/back wall, up to the roof: printed upside down, the post then grows
+    # out of the roof and the wall instead of starting in mid-air (starts above the base's lips)
+    fy0, fy1 = (-0.01, py + post_d / 2) if py < D / 2 else (py - post_d / 2, D + 0.01)
+    add.append(to_obj(f"post_fin{i}", box(px - 1.5, fy0, lip_h + 0.5, 3.0, fy1 - fy0, H - lip_h), c_work))
     add.append(to_obj(f"cone{i}", cyl(post_d, post_d, T((px, py, post_h)), d2=0.5), c_work))
 for sx in (-1, 1):
     for sz in (-1, 1):
